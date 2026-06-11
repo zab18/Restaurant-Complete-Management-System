@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sushi Belle — Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    #hero{position:relative;height:100vh;background:url('sushi photo.jpg') center/cover no-repeat;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    #hero::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(139,0,0,0.72),rgba(0,0,0,0.55))}
+    .hero-content{position:relative;text-align:center;color:#fff;animation:fadeUp 1.2s ease both}
+    .hero-content .badge{display:inline-block;background:var(--gold);color:#111;font-family:'Lato',sans-serif;font-size:.75rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:6px 18px;border-radius:30px;margin-bottom:20px}
+    .hero-content h1{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,6vw,5rem);line-height:1.15;margin:0 0 18px;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.4)}
+    .hero-content p{font-size:1.15rem;color:rgba(255,255,255,.85);max-width:480px;margin:0 auto 36px;font-family:'Lato',sans-serif}
+    .hero-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+    .btn-primary{background:var(--gold);color:#111;font-weight:700;padding:14px 36px;border-radius:40px;text-decoration:none;font-family:'Lato',sans-serif;letter-spacing:1px;transition:transform .2s,box-shadow .2s}
+    .btn-primary:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+    .btn-outline{border:2px solid #fff;color:#fff;padding:12px 34px;border-radius:40px;text-decoration:none;font-family:'Lato',sans-serif;font-weight:700;letter-spacing:1px;transition:background .2s,color .2s}
+    .btn-outline:hover{background:#fff;color:var(--red)}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+    #about{background:var(--red);color:#fff;padding:90px 40px;text-align:center}
+    #about h2{font-family:'Playfair Display',serif;font-size:2.4rem;margin-bottom:10px}
+    #about .sub{font-family:'Playfair Display',serif;font-style:italic;font-size:1.2rem;color:var(--gold);margin-bottom:20px}
+    #about p{font-family:'Lato',sans-serif;max-width:680px;margin:0 auto;font-size:1.05rem;line-height:1.8;color:rgba(255,255,255,.88)}
+    .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));background:#111;color:#fff}
+    .feature-box{padding:48px 30px;text-align:center;border-right:1px solid rgba(255,255,255,.08)}
+    .feature-box:last-child{border-right:none}
+    .feature-box i{font-size:2rem;color:var(--gold);margin-bottom:14px;display:block}
+    .feature-box h3{font-family:'Playfair Display',serif;font-size:1.15rem;margin-bottom:8px}
+    .feature-box p{font-family:'Lato',sans-serif;font-size:.9rem;color:rgba(255,255,255,.6);line-height:1.6;margin:0}
+    .gallery-strip{display:grid;grid-template-columns:repeat(3,1fr);height:280px;overflow:hidden}
+    .gallery-strip div{background:center/cover no-repeat;transition:transform .4s}
+    .gallery-strip div:hover{transform:scale(1.05)}
+    .g1{background-image:url('sushi photo.jpg')}.g2{background-image:url('surf-and-turf.jpg')}.g3{background-image:url('Nasi Goreng.jpg')}
+    footer{background:#0d0d0d;color:rgba(255,255,255,.5);text-align:center;padding:30px;font-family:'Lato',sans-serif;font-size:.9rem}
+    footer span{color:var(--gold)}
+  </style>
+</head>
+<body>
+<header class="navbar" id="mainNav"></header>
+
+<section id="hero">
+  <div class="hero-content">
+    <div class="badge">Est. 2018 · Dhaka</div>
+    <h1>Where Japan<br>Meets France</h1>
+    <p>A culinary adventure blending the finest Asian and French traditions.</p>
+    <div class="hero-btns">
+      <a href="menu.html" class="btn-primary">Order Now</a>
+      <a href="#about" class="btn-outline">Our Story</a>
+    </div>
+  </div>
+</section>
+
+<div class="features">
+  <div class="feature-box"><i class="fas fa-utensils"></i><h3>Fine Dining</h3><p>Chef-curated dishes prepared fresh daily</p></div>
+  <div class="feature-box"><i class="fas fa-leaf"></i><h3>Fresh Ingredients</h3><p>Locally sourced, premium quality</p></div>
+  <div class="feature-box"><i class="fas fa-receipt"></i><h3>Easy Billing</h3><p>Quick print receipts in restaurant style</p></div>
+  <div class="feature-box"><i class="fas fa-star"></i><h3>5-Star Service</h3><p>Warm hospitality, unforgettable experience</p></div>
+</div>
+
+<div class="gallery-strip"><div class="g1"></div><div class="g2"></div><div class="g3"></div></div>
+
+<section id="about">
+  <h2>About Us</h2>
+  <p class="sub">Lose yourself in the sea of Asian & French Cuisine</p>
+  <p>We serve a wide array of dim sum — ranging from traditional recipes to our own unique creations. Every dish is a story told through flavour, crafted with passion and love.</p>
+</section>
+
+<footer><p>&copy; 2025 <span>Sushi Belle</span>. All rights reserved. | Dhaka, Bangladesh</p></footer>
+
+<script src="app.js"></script><script src="navbar.js"></script>
+<script>
+  const user = requireAuth();
+  if (user) renderNav('home');
+  window.addEventListener('scroll', () => document.getElementById('mainNav').classList.toggle('scrolled', scrollY > 60));
+</script>
+</body>
+</html>

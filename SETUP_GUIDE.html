@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Backend Setup Guide — Sushi Belle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root { --red:#b30000; --gold:#e8b84b; --dark:#111; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Lato',sans-serif; background:#f8f8f8; color:#333; }
+    .hero { background:linear-gradient(135deg,#8b0000,#b30000); color:#fff; padding:80px 40px 60px; text-align:center; }
+    .hero h1 { font-family:'Playfair Display',serif; font-size:2.8rem; margin-bottom:10px; }
+    .hero p { font-size:1.05rem; color:rgba(255,255,255,0.8); }
+    .content { max-width:900px; margin:0 auto; padding:50px 24px 80px; }
+    h2 { font-family:'Playfair Display',serif; font-size:1.8rem; color:var(--red); margin:40px 0 14px; }
+    h3 { font-size:1.1rem; font-weight:700; margin:24px 0 10px; }
+    p, li { line-height:1.75; color:#444; margin-bottom:10px; }
+    ul { padding-left:24px; }
+    .step-card {
+      background:#fff;
+      border-radius:12px;
+      padding:28px;
+      margin:20px 0;
+      box-shadow:0 2px 12px rgba(0,0,0,0.08);
+      border-left:5px solid var(--red);
+    }
+    .step-num {
+      display:inline-flex; align-items:center; justify-content:center;
+      width:36px; height:36px;
+      background:var(--red); color:#fff;
+      border-radius:50%;
+      font-weight:700; font-size:1rem;
+      margin-bottom:14px;
+    }
+    pre {
+      background:#1a1a1a;
+      color:#e0e0e0;
+      padding:20px;
+      border-radius:10px;
+      overflow-x:auto;
+      font-family:'Fira Code',monospace;
+      font-size:0.85rem;
+      line-height:1.6;
+      margin:12px 0;
+    }
+    code { background:#f0f0f0; padding:2px 7px; border-radius:5px; font-family:'Fira Code',monospace; font-size:0.88rem; color:var(--red); }
+    .tip {
+      background:#fff8e1;
+      border-left:4px solid var(--gold);
+      padding:14px 18px;
+      border-radius:0 8px 8px 0;
+      margin:14px 0;
+      font-size:0.9rem;
+    }
+    .tip strong { color:#c8860a; }
+    .file-tree {
+      background:#111;
+      color:#aaa;
+      padding:20px 24px;
+      border-radius:10px;
+      font-family:'Fira Code',monospace;
+      font-size:0.85rem;
+      line-height:2;
+    }
+    .file-tree .folder { color:#e8b84b; }
+    .file-tree .file { color:#81c784; }
+    .badge {
+      display:inline-block;
+      background:rgba(179,0,0,0.1);
+      color:var(--red);
+      padding:3px 12px;
+      border-radius:20px;
+      font-size:0.78rem;
+      font-weight:700;
+      letter-spacing:1px;
+      text-transform:uppercase;
+    }
+    a.back { display:inline-flex; align-items:center; gap:8px; color:var(--red); font-weight:700; text-decoration:none; margin-bottom:30px; }
+    a.back:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+<div class="hero">
+  <h1>🛠️ Backend Setup Guide</h1>
+  <p>How to connect Sushi Belle to a real PHP + MySQL backend</p>
+</div>
+<div class="content">
+  <a class="back" href="index.html">← Back to Website</a>
+
+  <h2>What You Have Now</h2>
+  <p>The website works fully using <strong>browser localStorage</strong> — no server needed. Everything (menu, cart, orders) is saved in your browser. This is perfect for a single computer (e.g. a cashier's PC).</p>
+
+  <div class="tip"><strong>💡 Tip:</strong> If you'll only use this on ONE computer, you don't need a backend at all! Just open the files in a browser and you're done.</div>
+
+  <h2>When Do You Need a Real Backend?</h2>
+  <ul>
+    <li>Multiple cashier computers need to share the same menu</li>
+    <li>You want to store orders permanently on a server</li>
+    <li>You want to access the system from different devices</li>
+  </ul>
+
+  <h2>Step-by-Step: XAMPP Setup (Easiest)</h2>
+
+  <div class="step-card">
+    <div class="step-num">1</div>
+    <h3>Download & Install XAMPP</h3>
+    <p>Go to <strong>https://www.apachefriends.org</strong> and download XAMPP for Windows. Install it — this gives you Apache (web server) + MySQL (database) + PHP.</p>
+    <p>After install, open <strong>XAMPP Control Panel</strong> and click <strong>Start</strong> for both <strong>Apache</strong> and <strong>MySQL</strong>.</p>
+  </div>
+
+  <div class="step-card">
+    <div class="step-num">2</div>
+    <h3>Copy Your Website Files</h3>
+    <p>Copy all your website files into this folder:</p>
+    <pre>C:\xampp\htdocs\sushi-belle\</pre>
+    <div class="file-tree">
+<span class="folder">📁 sushi-belle/</span>
+  <span class="file">├── index.html</span>
+  <span class="file">├── menu.html</span>
+  <span class="file">├── cart.html</span>
+  <span class="file">├── admin.html</span>
+  <span class="file">├── orders.html</span>
+  <span class="file">├── shared.css</span>
+  <span class="file">├── app.js</span>
+  <span class="file">├── api.php  ← (new file you'll create)</span>
+  <span class="file">├── sushi photo.jpg</span>
+  <span class="file">├── surf-and-turf.jpg</span>
+  <span class="file">└── Nasi Goreng.jpg</span>
+    </div>
+    <p style="margin-top:12px">Then open your browser and go to: <code>http://localhost/sushi-belle/</code></p>
+  </div>
+
+  <div class="step-card">
+    <div class="step-num">3</div>
+    <h3>Create the Database</h3>
+    <p>Go to <code>http://localhost/phpmyadmin</code> in your browser.</p>
+    <p>Click <strong>New</strong> on the left, name it <code>sushi_belle</code>, click <strong>Create</strong>.</p>
+    <p>Then click the <strong>SQL</strong> tab and paste this:</p>
+    <pre>CREATE TABLE menu_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  price DECIMAL(10,2) NOT NULL,
+  category VARCHAR(50),
+  description TEXT,
+  image VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE orders (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  table_no VARCHAR(20),
+  cashier_name VARCHAR(100),
+  customer_name VARCHAR(100),
+  subtotal DECIMAL(10,2),
+  vat DECIMAL(10,2),
+  total DECIMAL(10,2),
+  paid DECIMAL(10,2),
+  change_given DECIMAL(10,2),
+  status VARCHAR(20) DEFAULT 'completed',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE order_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_id INT,
+  item_name VARCHAR(100),
+  price DECIMAL(10,2),
+  qty INT,
+  FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+);
+
+-- Insert default menu items
+INSERT INTO menu_items (name, price, category, description, image) VALUES
+('Salmon Sushi Roll', 320, 'Sushi', 'Fresh Atlantic salmon with cucumber & avocado', 'sushi photo.jpg'),
+('Surf & Turf Platter', 890, 'Mains', 'Grilled lobster tail & premium beef medallion', 'surf-and-turf.jpg'),
+('Nasi Goreng Special', 250, 'Rice', 'Indonesian fried rice with egg, chicken & prawn', 'Nasi Goreng.jpg');</pre>
+    <p>Click <strong>Go</strong>. Your database is ready!</p>
+  </div>
+
+  <div class="step-card">
+    <div class="step-num">4</div>
+    <h3>Create api.php</h3>
+    <p>Create a file called <code>api.php</code> in your website folder with this content:</p>
+    <pre>&lt;?php
+header('Content-Type: application/json');
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE');
+header('Access-Control-Allow-Headers: Content-Type');
+
+$mysqli = new mysqli("localhost", "root", "", "sushi_belle");
+if ($mysqli->connect_error) die(json_encode(['error' => 'DB error']));
+
+$action = $_GET['action'] ?? '';
+$body = json_decode(file_get_contents('php://input'), true);
+
+switch ($action) {
+  case 'get_menu':
+    $res = $mysqli->query("SELECT * FROM menu_items ORDER BY category, name");
+    echo json_encode($res->fetch_all(MYSQLI_ASSOC));
+    break;
+
+  case 'add_item':
+    $stmt = $mysqli->prepare("INSERT INTO menu_items (name,price,category,description,image) VALUES (?,?,?,?,?)");
+    $stmt->bind_param("sdsss", $body['name'], $body['price'], $body['category'], $body['description'], $body['image']);
+    $stmt->execute();
+    echo json_encode(['id' => $mysqli->insert_id, 'success' => true]);
+    break;
+
+  case 'update_item':
+    $stmt = $mysqli->prepare("UPDATE menu_items SET name=?,price=?,category=?,description=?,image=? WHERE id=?");
+    $stmt->bind_param("sdsssi", $body['name'], $body['price'], $body['category'], $body['description'], $body['image'], $body['id']);
+    $stmt->execute();
+    echo json_encode(['success' => true]);
+    break;
+
+  case 'delete_item':
+    $stmt = $mysqli->prepare("DELETE FROM menu_items WHERE id=?");
+    $stmt->bind_param("i", $body['id']);
+    $stmt->execute();
+    echo json_encode(['success' => true]);
+    break;
+
+  case 'place_order':
+    $o = $body;
+    $stmt = $mysqli->prepare("INSERT INTO orders (table_no,cashier_name,customer_name,subtotal,vat,total,paid,change_given) VALUES (?,?,?,?,?,?,?,?)");
+    $stmt->bind_param("sssddddd", $o['tableNo'], $o['cashierName'], $o['customerName'], $o['subtotal'], $o['vat'], $o['total'], $o['paid'], $o['change']);
+    $stmt->execute();
+    $orderId = $mysqli->insert_id;
+    foreach ($o['items'] as $item) {
+      $s2 = $mysqli->prepare("INSERT INTO order_items (order_id,item_name,price,qty) VALUES (?,?,?,?)");
+      $s2->bind_param("isdi", $orderId, $item['name'], $item['price'], $item['qty']);
+      $s2->execute();
+    }
+    echo json_encode(['id' => $orderId, 'success' => true]);
+    break;
+
+  case 'get_orders':
+    $orders = $mysqli->query("SELECT * FROM orders ORDER BY created_at DESC")->fetch_all(MYSQLI_ASSOC);
+    foreach ($orders as &$order) {
+      $s = $mysqli->prepare("SELECT * FROM order_items WHERE order_id=?");
+      $s->bind_param("i", $order['id']);
+      $s->execute();
+      $order['items'] = $s->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+    echo json_encode($orders);
+    break;
+}
+?&gt;</pre>
+  </div>
+
+  <div class="step-card">
+    <div class="step-num">5</div>
+    <h3>Switch app.js to Use the API</h3>
+    <p>In <code>app.js</code>, at the very top, add:</p>
+    <pre>const USE_API = true;  // Set to false to use localStorage
+const API_URL = 'http://localhost/sushi-belle/api.php';</pre>
+    <p>Then wrap the <code>getMenu()</code>, <code>saveMenu()</code>, etc. functions with async calls to <code>api.php</code>. The fetch pattern is:</p>
+    <pre>// Get menu from server
+const res = await fetch(`${API_URL}?action=get_menu`);
+const menu = await res.json();</pre>
+    <div class="tip"><strong>Note:</strong> When using the API, you'll need to make your page functions <code>async</code>. If this sounds complex, ask a developer or use the localStorage version — it works great for single-PC setups.</div>
+  </div>
+
+  <h2>Summary</h2>
+  <ul>
+    <li><strong>Single PC (cashier desk):</strong> Just open the HTML files directly — localStorage works perfectly.</li>
+    <li><strong>Multiple PCs / network:</strong> Install XAMPP, follow Steps 1–5 above.</li>
+    <li><strong>Cloud hosting:</strong> Upload to any PHP hosting (like Hostinger, cPanel), change DB credentials in api.php.</li>
+  </ul>
+
+  <div class="tip"><strong>🎯 Easiest approach:</strong> Use <strong>XAMPP on the cashier PC</strong>. Other devices on the same WiFi can access it at <code>http://[cashier-PC-IP]/sushi-belle/</code>. No internet needed!</div>
+</div>
+</body>
+</html>

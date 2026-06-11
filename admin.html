@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Manage Menu | Sushi Belle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    body{background:var(--grey)}
+    .admin-layout{max-width:1200px;margin:0 auto;padding:100px 24px 60px;display:grid;grid-template-columns:340px 1fr;gap:26px;align-items:start}
+    @media(max-width:900px){.admin-layout{grid-template-columns:1fr}}
+    .form-panel{background:#fff;border-radius:16px;box-shadow:var(--shadow);overflow:hidden;position:sticky;top:90px}
+    .form-panel-header{background:var(--red);color:#fff;padding:20px 26px}
+    .form-panel-header h2{font-family:'Playfair Display',serif;font-size:1.3rem}
+    .form-panel-header p{font-size:.8rem;color:rgba(255,255,255,.75);margin-top:3px}
+    .form-body{padding:22px 26px}
+    .img-preview{width:100%;height:155px;border-radius:10px;background:#f0f0f0 center/cover no-repeat;border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;color:#bbb;font-size:.85rem;margin-bottom:8px;overflow:hidden;transition:border-color .2s;cursor:pointer}
+    .img-preview:hover{border-color:var(--red)}
+    .img-preview img{width:100%;height:100%;object-fit:cover}
+    .form-actions{display:flex;gap:10px;margin-top:18px}
+    .form-actions button{flex:1}
+    .table-panel{background:#fff;border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+    .table-header{padding:18px 26px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+    .table-header h2{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--red)}
+    .table-search{position:relative;width:220px}
+    .table-search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#aaa;font-size:.82rem}
+    .table-search input{width:100%;padding:8px 12px 8px 32px;border:2px solid var(--border);border-radius:8px;font-family:'Lato',sans-serif;font-size:.86rem}
+    .table-search input:focus{outline:none;border-color:var(--red)}
+    table{width:100%;border-collapse:collapse}
+    thead tr{background:var(--grey)}
+    th{padding:12px 16px;text-align:left;font-size:.74rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#777}
+    td{padding:13px 16px;border-bottom:1px solid var(--border);font-size:.88rem;vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:#fafafa}
+    .td-img{width:52px;height:52px;border-radius:8px;background:center/cover no-repeat #eee}
+    .item-name-cell{font-weight:700}
+    .cat-badge{display:inline-block;background:rgba(179,0,0,.1);color:var(--red);font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:20px}
+    .price-cell{font-weight:700;color:var(--red)}
+    .action-btns{display:flex;gap:6px}
+    .action-btn{padding:5px 11px;border-radius:6px;border:none;font-family:'Lato',sans-serif;font-size:.76rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;transition:opacity .2s}
+    .action-btn:hover{opacity:.82}
+    .edit-btn{background:#e8f4fd;color:#1565c0}
+    .del-btn{background:#fce4ec;color:#c62828}
+    .stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+    .stat-card{background:#fff;border-radius:12px;padding:18px 20px;box-shadow:var(--shadow);border-left:4px solid var(--red)}
+    .stat-card .val{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;color:var(--red)}
+    .stat-card .label{font-size:.76rem;color:#888;margin-top:2px;font-weight:700;letter-spacing:.5px}
+    .empty-table{text-align:center;padding:50px;color:#aaa}
+    .empty-table i{font-size:2.5rem;margin-bottom:12px;display:block}
+    /* locked state for cashier */
+    .locked-overlay{background:rgba(255,255,255,.8);border-radius:16px;padding:40px;text-align:center;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:10}
+    .locked-overlay i{font-size:3rem;color:#ccc;margin-bottom:14px}
+    .locked-overlay p{color:#888;font-size:.95rem}
+  </style>
+</head>
+<body>
+<header class="navbar solid" id="mainNav"></header>
+
+<div class="admin-layout">
+  <!-- FORM (hidden for cashier) -->
+  <div id="formSide">
+    <div class="form-panel">
+      <div class="form-panel-header">
+        <h2 id="formTitle"><i class="fas fa-plus-circle" style="margin-right:8px"></i>Add New Item</h2>
+        <p>Fill details to add a menu item</p>
+      </div>
+      <div class="form-body">
+        <input type="hidden" id="editId">
+        <div class="form-group">
+          <label>Dish Name *</label>
+          <input class="form-control" type="text" id="itemName" placeholder="e.g. Salmon Teriyaki">
+        </div>
+        <div class="form-group">
+          <label>Price (৳) *</label>
+          <input class="form-control" type="number" id="itemPrice" placeholder="e.g. 450" min="0">
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select class="form-control" id="itemCategory">
+            <option value="">Select category…</option>
+            <option>Sushi</option><option>Mains</option><option>Starters</option>
+            <option>Soups</option><option>Rice</option><option>Noodles</option>
+            <option>Desserts</option><option>Beverages</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea class="form-control" id="itemDesc" rows="2" placeholder="Brief description…" style="resize:vertical"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Dish Photo</label>
+          <div class="img-preview" id="imgPreview" onclick="document.getElementById('filePickerInput').click()" title="Click to upload photo">
+            <span><i class="fas fa-camera"></i>&nbsp; Click to upload photo</span>
+          </div>
+          <input type="file" id="filePickerInput" accept="image/*" style="display:none" onchange="handleFilePick(this)">
+          <input type="hidden" id="itemImage">
+          <div style="font-size:.76rem;color:#aaa;margin-top:5px;display:flex;align-items:center;gap:8px">
+            <span id="fileNameLabel"><i class="fas fa-info-circle"></i> Click box above to pick from device</span>
+            <button type="button" id="clearPhotoBtn" onclick="clearPhoto()" style="display:none;background:#fce4ec;color:#c62828;border:none;border-radius:5px;padding:3px 9px;font-size:.73rem;cursor:pointer;font-weight:700">✕ Remove</button>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-red" onclick="saveItem()"><i class="fas fa-save"></i> Save Item</button>
+          <button class="btn btn-ghost" onclick="resetForm()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div>
+    <div class="stats-bar" id="statsBar"></div>
+    <div class="table-panel" style="position:relative">
+      <div id="lockedOverlay" style="display:none;position:absolute;inset:0;background:rgba(255,255,255,.88);border-radius:16px;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px">
+        <i class="fas fa-lock" style="font-size:3rem;color:#ccc;margin-bottom:14px;display:block"></i>
+        <p style="color:#888;font-size:.95rem">Menu management is restricted for your role.<br>Contact an Admin or Manager.</p>
+      </div>
+      <div class="table-header">
+        <h2>Menu Items</h2>
+        <div class="table-search">
+          <i class="fas fa-search"></i>
+          <input type="text" id="adminSearch" placeholder="Search…" oninput="renderTable()">
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Photo</th><th>Name</th><th>Category</th><th>Price</th><th id="actionsHeader">Actions</th></tr></thead>
+        <tbody id="menuTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script><script src="navbar.js"></script>
+<script>
+  const user = requireAuth(['admin','manager','cashier']);
+  if (!user) throw new Error();
+  renderNav('admin');
+
+  // Cashier can VIEW but not edit
+  if (!can('manageMenu')) {
+    document.getElementById('formSide').style.display = 'none';
+    document.getElementById('lockedOverlay').style.display = 'flex';
+    document.getElementById('actionsHeader').style.display = 'none';
+  }
+
+  function renderStats() {
+    const menu = getMenu();
+    const cats = new Set(menu.map(i=>i.category)).size;
+    const avg = menu.length ? Math.round(menu.reduce((s,i)=>s+i.price,0)/menu.length) : 0;
+    document.getElementById('statsBar').innerHTML = `
+      <div class="stat-card"><div class="val">${menu.length}</div><div class="label">Total Items</div></div>
+      <div class="stat-card"><div class="val">${cats}</div><div class="label">Categories</div></div>
+      <div class="stat-card"><div class="val">${formatTaka(avg)}</div><div class="label">Avg Price</div></div>`;
+  }
+
+  function renderTable() {
+    const menu = getMenu();
+    const q = document.getElementById('adminSearch').value.toLowerCase();
+    const filtered = menu.filter(i=>!q||i.name.toLowerCase().includes(q)||i.category.toLowerCase().includes(q));
+    const body = document.getElementById('menuTableBody');
+    if (!filtered.length) { body.innerHTML=`<tr><td colspan="5"><div class="empty-table"><i class="fas fa-search"></i><p>No items found</p></div></td></tr>`; return; }
+    body.innerHTML = filtered.map(item => `
+      <tr>
+        <td><div class="td-img" style="background-image:url('${item.image||''}')"></div></td>
+        <td class="item-name-cell">${item.name}<div style="font-size:.76rem;color:#aaa;margin-top:2px">${item.description||''}</div></td>
+        <td><span class="cat-badge">${item.category}</span></td>
+        <td class="price-cell">${formatTaka(item.price)}</td>
+        <td>${can('manageMenu')?`<div class="action-btns">
+          <button class="action-btn edit-btn" onclick="editItem(${item.id})"><i class="fas fa-pen"></i> Edit</button>
+          <button class="action-btn del-btn" onclick="deleteItem(${item.id})"><i class="fas fa-trash"></i> Delete</button>
+        </div>`:'—'}</td>
+      </tr>`).join('');
+  }
+
+  function handleFilePick(input) {
+    const file = input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('itemImage').value = e.target.result;
+      document.getElementById('imgPreview').innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover">`;
+      document.getElementById('fileNameLabel').innerHTML = `<i class="fas fa-check-circle" style="color:#1a7a4a"></i> ${file.name}`;
+      document.getElementById('clearPhotoBtn').style.display = 'inline-block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearPhoto() {
+    document.getElementById('itemImage').value = '';
+    document.getElementById('filePickerInput').value = '';
+    document.getElementById('imgPreview').innerHTML = '<span><i class="fas fa-camera"></i>&nbsp; Click to upload photo</span>';
+    document.getElementById('fileNameLabel').innerHTML = '<i class="fas fa-info-circle"></i> Click box above to pick from device';
+    document.getElementById('clearPhotoBtn').style.display = 'none';
+  }
+
+  function saveItem() {
+    if (!can('manageMenu')) return showToast('Access denied','error');
+    const name = document.getElementById('itemName').value.trim();
+    const price = parseFloat(document.getElementById('itemPrice').value);
+    const cat = document.getElementById('itemCategory').value;
+    if (!name||!price||!cat) return showToast('Please fill all required fields','error');
+    const menu = getMenu();
+    const editId = parseInt(document.getElementById('editId').value);
+    const item = { id:editId||nextMenuId(), name, price, category:cat,
+      description:document.getElementById('itemDesc').value.trim(),
+      image:document.getElementById('itemImage').value.trim()||'sushi photo.jpg' };
+    if (editId) { const idx=menu.findIndex(i=>i.id===editId); if(idx>-1) menu[idx]=item; showToast(`✓ "${name}" updated`); }
+    else { menu.push(item); showToast(`✓ "${name}" added`); }
+    saveMenu(menu); resetForm(); renderTable(); renderStats();
+  }
+
+  function editItem(id) {
+    const item = getMenu().find(i=>i.id===id); if(!item) return;
+    document.getElementById('editId').value = id;
+    document.getElementById('itemName').value = item.name;
+    document.getElementById('itemPrice').value = item.price;
+    document.getElementById('itemCategory').value = item.category;
+    document.getElementById('itemDesc').value = item.description||'';
+    document.getElementById('itemImage').value = item.image||'';
+    if (item.image) {
+      document.getElementById('imgPreview').innerHTML = `<img src="${item.image}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<span><i class=\\'fas fa-camera\\'></i>&nbsp; Click to upload</span>'">`;
+      document.getElementById('fileNameLabel').innerHTML = '<i class="fas fa-check-circle" style="color:#1a7a4a"></i> Photo loaded';
+      document.getElementById('clearPhotoBtn').style.display = 'inline-block';
+    }
+    document.getElementById('formTitle').innerHTML = '<i class="fas fa-pen" style="margin-right:8px"></i>Edit Item';
+    document.querySelector('.form-panel').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  function deleteItem(id) {
+    if (!can('manageMenu')) return showToast('Access denied','error');
+    const item = getMenu().find(i=>i.id===id); if(!item) return;
+    if (!confirm(`Delete "${item.name}"?`)) return;
+    saveMenu(getMenu().filter(i=>i.id!==id));
+    showToast(`"${item.name}" removed`); renderTable(); renderStats();
+  }
+
+  function resetForm() {
+    document.getElementById('editId').value='';
+    document.getElementById('itemName').value='';
+    document.getElementById('itemPrice').value='';
+    document.getElementById('itemCategory').value='';
+    document.getElementById('itemDesc').value='';
+    clearPhoto();
+    document.getElementById('formTitle').innerHTML='<i class="fas fa-plus-circle" style="margin-right:8px"></i>Add New Item';
+  }
+
+  renderStats(); renderTable();
+</script>
+</body>
+</html>

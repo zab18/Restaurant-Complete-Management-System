@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu — Sushi Belle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    body{background:#fff}
+    .filter-bar{background:#fff;border-bottom:2px solid var(--border);padding:0 40px;display:flex;align-items:center;gap:4px;overflow-x:auto;position:sticky;top:66px;z-index:100}
+    .filter-btn{padding:14px 20px;border:none;background:none;font-family:'Lato',sans-serif;font-weight:700;font-size:.86rem;color:#888;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all .2s}
+    .filter-btn.active,.filter-btn:hover{color:var(--red);border-bottom-color:var(--red)}
+    .search-bar{background:var(--cream);padding:18px 40px}
+    .search-wrap{max-width:480px;position:relative}
+    .search-wrap i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#aaa}
+    .search-wrap input{width:100%;padding:11px 14px 11px 40px;border:2px solid var(--border);border-radius:30px;font-family:'Lato',sans-serif;font-size:.95rem;transition:border-color .2s}
+    .search-wrap input:focus{outline:none;border-color:var(--red)}
+    .menu-section{padding:28px 40px 80px;max-width:1200px;margin:0 auto}
+    .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+    .menu-card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,.08);transition:transform .25s,box-shadow .25s;display:flex;flex-direction:column}
+    .menu-card:hover{transform:translateY(-6px);box-shadow:0 12px 36px rgba(0,0,0,.14)}
+    .menu-card-img{width:100%;height:185px;object-fit:cover;background:#eee center/cover no-repeat}
+    .menu-card-body{padding:16px;flex:1;display:flex;flex-direction:column}
+    .menu-card-category{font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);margin-bottom:5px}
+    .menu-card-name{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--dark);margin-bottom:5px}
+    .menu-card-desc{font-size:.83rem;color:#888;line-height:1.5;flex:1;margin-bottom:12px}
+    .menu-card-footer{display:flex;align-items:center;justify-content:space-between}
+    .menu-card-price{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--red)}
+    .qty-wrap{display:flex;align-items:center;gap:8px}
+    .qty-btn{width:28px;height:28px;border-radius:50%;border:2px solid var(--red);background:none;color:var(--red);font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s}
+    .qty-btn:hover{background:var(--red);color:#fff}
+    .qty-val{font-weight:700;font-size:.95rem;min-width:18px;text-align:center}
+    .add-btn{width:100%;margin-top:10px;padding:9px;background:var(--red);color:#fff;border:none;border-radius:8px;font-family:'Lato',sans-serif;font-weight:700;font-size:.86rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:background .2s,transform .15s}
+    .add-btn:hover{background:var(--red2);transform:scale(1.02)}
+    .add-btn.added{background:#1a7a4a}
+    .floating-cart{position:fixed;bottom:28px;right:28px;z-index:900}
+    .float-cart-btn{background:var(--red);color:#fff;border:none;border-radius:50px;padding:14px 24px;font-family:'Lato',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(139,0,0,.4);transition:transform .2s,box-shadow .2s}
+    .float-cart-btn:hover{transform:scale(1.05)}
+    .float-cart-btn .fc-count{background:var(--gold);color:#111;border-radius:20px;padding:2px 8px;font-size:.8rem}
+    .no-items{text-align:center;padding:60px 20px;color:#aaa;grid-column:1/-1}
+    .no-items i{font-size:3rem;margin-bottom:14px;display:block}
+
+    /* Waiter label */
+    .waiter-banner{background:linear-gradient(135deg,#c8860a,#e8b84b);color:#111;padding:12px 40px;font-family:'Lato',sans-serif;font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:10px}
+  </style>
+</head>
+<body>
+<header class="navbar solid" id="mainNav"></header>
+
+<div id="waiterBanner" style="display:none" class="waiter-banner">
+  <i class="fas fa-utensils"></i>
+  <span>Waiter Mode — Add items to cart, then go to <a href="cart.html" style="color:#111;text-decoration:underline">Cart</a> to send order to cashier</span>
+</div>
+
+<div class="search-bar" style="padding-top:80px">
+  <div class="search-wrap">
+    <i class="fas fa-search"></i>
+    <input type="text" id="searchInput" placeholder="Search dishes…">
+  </div>
+</div>
+
+<div class="filter-bar" id="filterBar"></div>
+
+<div class="menu-section">
+  <div class="menu-grid" id="menuGrid"></div>
+</div>
+
+<div class="floating-cart" id="floatingCart" style="display:none">
+  <button class="float-cart-btn" onclick="location.href='cart.html'">
+    <i class="fas fa-shopping-basket"></i> View Cart
+    <span class="fc-count" id="fcCount">0</span>
+  </button>
+</div>
+
+<script src="app.js"></script><script src="navbar.js"></script>
+<script>
+  const user = requireAuth();
+  if (!user) throw new Error();
+  renderNav('menu');
+  if (user.role === 'waiter') document.getElementById('waiterBanner').style.display = 'flex';
+
+  let currentCat = 'All', searchQ = '';
+
+  function buildCategories() {
+    const menu = getMenu();
+    const cats = ['All', ...new Set(menu.map(i=>i.category))];
+    const bar = document.getElementById('filterBar');
+    bar.innerHTML = cats.map(c =>
+      `<button class="filter-btn ${c===currentCat?'active':''}" data-cat="${c}">${c}</button>`
+    ).join('');
+    bar.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', ()=>{ currentCat=btn.dataset.cat; renderMenu(); buildCategories(); });
+    });
+  }
+
+  function renderMenu() {
+    const menu = getMenu();
+    const grid = document.getElementById('menuGrid');
+    const filtered = menu.filter(item => {
+      const catOk = currentCat==='All' || item.category===currentCat;
+      const searchOk = !searchQ || item.name.toLowerCase().includes(searchQ) || (item.description||'').toLowerCase().includes(searchQ);
+      return catOk && searchOk;
+    });
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="no-items"><i class="fas fa-bowl-food"></i><p>No items found</p></div>`;
+      return;
+    }
+    grid.innerHTML = filtered.map(item => `
+      <div class="menu-card">
+        <div class="menu-card-img" style="background-image:url('${item.image}')"></div>
+        <div class="menu-card-body">
+          <div class="menu-card-category">${item.category}</div>
+          <div class="menu-card-name">${item.name}</div>
+          <div class="menu-card-desc">${item.description||''}</div>
+          <div class="menu-card-footer">
+            <div class="menu-card-price">${formatTaka(item.price)}</div>
+            <div class="qty-wrap">
+              <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+              <span class="qty-val" id="qty-${item.id}">1</span>
+              <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+            </div>
+          </div>
+          <button class="add-btn" id="addbtn-${item.id}" onclick="handleAdd(${item.id})">
+            <i class="fas fa-plus"></i> Add to Cart
+          </button>
+        </div>
+      </div>`).join('');
+    updateFloatingCart();
+  }
+
+  function changeQty(id, d) {
+    const el = document.getElementById(`qty-${id}`);
+    if (el) el.textContent = Math.max(1, parseInt(el.textContent)+d);
+  }
+
+  function handleAdd(id) {
+    const el = document.getElementById(`qty-${id}`);
+    const qty = el ? parseInt(el.textContent) : 1;
+    addToCart(id, qty);
+    if (el) el.textContent = 1;
+    const btn = document.getElementById(`addbtn-${id}`);
+    btn.classList.add('added'); btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+    setTimeout(()=>{ btn.classList.remove('added'); btn.innerHTML='<i class="fas fa-plus"></i> Add to Cart'; }, 1800);
+    updateFloatingCart();
+  }
+
+  function updateFloatingCart() {
+    const count = getCartCount();
+    const fc = document.getElementById('floatingCart');
+    fc.style.display = count>0?'block':'none';
+    document.getElementById('fcCount').textContent = count;
+  }
+
+  document.getElementById('searchInput').addEventListener('input', e=>{
+    searchQ = e.target.value.toLowerCase().trim(); renderMenu();
+  });
+
+  buildCategories(); renderMenu();
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discount Codes — Sushi Belle</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    body { background:var(--grey); }
+    .page-wrap { max-width:1000px; margin:0 auto; padding:100px 24px 60px; }
+    .layout { display:grid; grid-template-columns:320px 1fr; gap:24px; align-items:start; }
+    @media(max-width:768px){.layout{grid-template-columns:1fr}}
+
+    .form-panel { background:#fff; border-radius:16px; box-shadow:var(--shadow); overflow:hidden; position:sticky; top:90px; }
+    .fp-header { background:var(--red); color:#fff; padding:22px 26px; }
+    .fp-header h2 { font-family:'Playfair Display',serif; font-size:1.3rem; }
+    .fp-body { padding:24px 26px; }
+
+    .type-toggle { display:flex; gap:0; border:2px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:4px; }
+    .type-btn { flex:1; padding:10px; border:none; background:#fafafa; font-family:'Lato',sans-serif; font-weight:700; font-size:0.85rem; cursor:pointer; transition:background .2s,color .2s; }
+    .type-btn.active { background:var(--red); color:#fff; }
+
+    .disc-table { background:#fff; border-radius:16px; box-shadow:var(--shadow); overflow:hidden; }
+    .dt-header { padding:18px 24px; border-bottom:1px solid var(--border); }
+    .dt-header h2 { font-family:'Playfair Display',serif; font-size:1.2rem; color:var(--red); }
+    table { width:100%; border-collapse:collapse; }
+    th { padding:12px 18px; text-align:left; font-size:0.75rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:#888; background:var(--grey); }
+    td { padding:14px 18px; border-bottom:1px solid var(--border); font-size:0.9rem; vertical-align:middle; }
+    tr:last-child td { border-bottom:none; }
+
+    .code-pill { font-family:'Courier New',monospace; background:#111; color:var(--gold); padding:4px 12px; border-radius:6px; font-size:0.9rem; font-weight:700; letter-spacing:1px; }
+    .status-badge { display:inline-block; padding:3px 12px; border-radius:20px; font-size:0.75rem; font-weight:700; letter-spacing:.5px; }
+    .status-active   { background:#e8f5e9; color:#1a7a4a; }
+    .status-inactive { background:#f5f5f5; color:#888; }
+
+    .toggle-status { background:none; border:none; cursor:pointer; font-size:1.2rem; transition:transform .2s; }
+    .toggle-status:hover { transform:scale(1.15); }
+    .del-btn { background:#fce4ec; color:#c62828; border:none; border-radius:6px; padding:5px 10px; cursor:pointer; font-size:0.8rem; font-weight:700; transition:background .2s; }
+    .del-btn:hover { background:#f8bbd0; }
+    .empty { text-align:center; padding:50px; color:#bbb; }
+    .empty i { font-size:2.5rem; display:block; margin-bottom:12px; }
+  </style>
+</head>
+<body>
+<header class="navbar solid" id="mainNav"></header>
+
+<div class="page-wrap">
+  <div class="page-header" style="border-radius:16px;margin-bottom:24px;padding:50px 40px 36px">
+    <h1>Discount Codes</h1>
+    <p>Create and manage discount codes for cashiers to apply at billing</p>
+  </div>
+
+  <div class="layout">
+    <!-- FORM -->
+    <div class="form-panel">
+      <div class="fp-header">
+        <h2><i class="fas fa-tag" style="margin-right:8px"></i>Create Discount</h2>
+      </div>
+      <div class="fp-body">
+        <div class="form-group">
+          <label>DISCOUNT CODE</label>
+          <input class="form-control" type="text" id="dCode" placeholder="e.g. WELCOME20" style="text-transform:uppercase">
+        </div>
+        <div class="form-group">
+          <label>DISCOUNT TYPE</label>
+          <div class="type-toggle">
+            <button class="type-btn active" id="btnPercent" onclick="setType('percent')">% Percentage</button>
+            <button class="type-btn" id="btnFlat" onclick="setType('flat')">৳ Flat Amount</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label id="valLabel">PERCENTAGE (%)</label>
+          <input class="form-control" type="number" id="dValue" placeholder="e.g. 10" min="1">
+        </div>
+        <div class="form-group">
+          <label>DESCRIPTION (optional)</label>
+          <input class="form-control" type="text" id="dDesc" placeholder="e.g. New customer discount">
+        </div>
+        <button class="btn btn-red" style="width:100%;justify-content:center;margin-top:8px" onclick="saveDiscount()">
+          <i class="fas fa-plus"></i> Create Discount Code
+        </button>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="disc-table">
+      <div class="dt-header">
+        <h2>All Discount Codes</h2>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Code</th><th>Type</th><th>Value</th><th>Description</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="discTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script><script src="navbar.js"></script>
+<script>
+  const user = requireAuth(['admin','manager']);
+  if (user) { renderNav("discounts"); }
+  let discType = 'percent';
+
+  function setType(t) {
+    discType = t;
+    document.getElementById('btnPercent').classList.toggle('active', t==='percent');
+    document.getElementById('btnFlat').classList.toggle('active', t==='flat');
+    document.getElementById('valLabel').textContent = t==='percent' ? 'PERCENTAGE (%)' : 'FLAT AMOUNT (৳)';
+    document.getElementById('dValue').placeholder = t==='percent' ? 'e.g. 10' : 'e.g. 50';
+  }
+
+  function saveDiscount() {
+    const code  = document.getElementById('dCode').value.trim().toUpperCase();
+    const value = parseFloat(document.getElementById('dValue').value);
+    if (!code || !value) return showToast('Please fill code and value', 'error');
+    const discounts = getDiscounts();
+    if (discounts.find(d => d.code === code)) return showToast('Code already exists!', 'error');
+    discounts.push({
+      id: Date.now(), code, type: discType, value,
+      description: document.getElementById('dDesc').value.trim(),
+      active: true, createdBy: getCurrentUser()?.name, createdAt: Date.now()
+    });
+    saveDiscounts(discounts);
+    document.getElementById('dCode').value = '';
+    document.getElementById('dValue').value = '';
+    document.getElementById('dDesc').value = '';
+    showToast(`✓ Discount code "${code}" created`);
+    renderTable();
+  }
+
+  function toggleDiscount(id) {
+    const discounts = getDiscounts();
+    const d = discounts.find(x => x.id === id);
+    if (d) d.active = !d.active;
+    saveDiscounts(discounts);
+    renderTable();
+    showToast(d.active ? `"${d.code}" activated` : `"${d.code}" deactivated`);
+  }
+
+  function deleteDiscount(id) {
+    const d = getDiscounts().find(x => x.id === id);
+    if (!d || !confirm(`Delete discount code "${d.code}"?`)) return;
+    saveDiscounts(getDiscounts().filter(x => x.id !== id));
+    showToast(`"${d.code}" deleted`);
+    renderTable();
+  }
+
+  function renderTable() {
+    const discounts = getDiscounts();
+    const body = document.getElementById('discTableBody');
+    if (!discounts.length) {
+      body.innerHTML = `<tr><td colspan="6"><div class="empty"><i class="fas fa-tag"></i><p>No discount codes yet</p></div></td></tr>`;
+      return;
+    }
+    body.innerHTML = discounts.map(d => `
+      <tr>
+        <td><span class="code-pill">${d.code}</span></td>
+        <td>${d.type === 'percent' ? 'Percentage' : 'Flat Amount'}</td>
+        <td><strong>${d.type==='percent' ? d.value+'%' : formatTaka(d.value)}</strong></td>
+        <td style="color:#888;font-size:0.85rem">${d.description || '—'}</td>
+        <td><span class="status-badge ${d.active?'status-active':'status-inactive'}">${d.active?'Active':'Inactive'}</span></td>
+        <td style="display:flex;gap:8px;align-items:center">
+          <button class="toggle-status" onclick="toggleDiscount(${d.id})" title="${d.active?'Deactivate':'Activate'}">${d.active?'🟢':'⚪'}</button>
+          <button class="del-btn" onclick="deleteDiscount(${d.id})"><i class="fas fa-trash"></i></button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  renderTable();
+</script>
+</body>
+</html>

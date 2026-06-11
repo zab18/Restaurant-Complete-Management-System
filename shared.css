@@ -1,0 +1,87 @@
+/* ==============================
+   shared.css — Sushi Belle Theme
+   ============================== */
+:root {
+  --red:    #b30000;
+  --red2:   #8b0000;
+  --gold:   #e8b84b;
+  --cream:  #fdf6ec;
+  --dark:   #111111;
+  --grey:   #f4f4f4;
+  --text:   #333;
+  --border: #e0e0e0;
+  --shadow: 0 4px 24px rgba(0,0,0,0.10);
+  --radius: 12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Lato',sans-serif;color:var(--text);background:#fff;overflow-x:hidden}
+
+/* ── NAVBAR ── */
+.navbar {
+  position:fixed; top:0;left:0;right:0; z-index:1000;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 36px;
+  background:transparent;
+  transition:background .3s,box-shadow .3s;
+}
+.navbar.scrolled,.navbar.solid{background:var(--red2);box-shadow:0 4px 20px rgba(0,0,0,0.25)}
+.nav-brand{display:flex;align-items:center;gap:10px;color:#fff;font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;text-decoration:none}
+.nav-brand i{color:var(--gold);font-size:1.2rem}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-links a{color:#fff;text-decoration:none;font-weight:600;font-size:0.88rem;letter-spacing:.4px;padding:8px 13px;border-radius:6px;transition:background .2s;display:flex;align-items:center;gap:5px}
+.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,0.18)}
+
+/* Dropdown — gap-free hover */
+.dropdown{position:relative}
+.dropdown-menu{display:none;position:absolute;top:100%;left:0;padding-top:10px;background:transparent;min-width:210px;z-index:100}
+.dropdown-menu-inner{background:#fff;border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,0.15);overflow:hidden}
+.dropdown-menu a{color:var(--text)!important;display:block;padding:12px 18px!important;font-size:0.88rem!important;border-radius:0!important;border-bottom:1px solid var(--border);transition:background .15s}
+.dropdown-menu a:last-child{border-bottom:none}
+.dropdown-menu a:hover{background:var(--cream)!important;color:var(--red)!important}
+.dropdown:hover .dropdown-menu{display:block}
+
+/* locked menu item */
+.dropdown-menu a.locked{color:#ccc!important;cursor:not-allowed;pointer-events:none}
+.dropdown-menu a.locked::after{content:'🔒';float:right;font-size:0.75rem}
+
+/* Cart btn */
+.cart-btn{position:relative;color:#fff!important;font-size:1.1rem;padding:8px 12px!important;background:rgba(255,255,255,0.15)!important;border-radius:8px!important}
+.cart-btn:hover{background:rgba(255,255,255,0.3)!important}
+.cart-count{position:absolute;top:-4px;right:-4px;background:var(--gold);color:#111;font-size:.65rem;font-weight:700;width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+
+/* Page header */
+.page-header{background:linear-gradient(135deg,var(--red2),var(--red));color:#fff;padding:120px 40px 60px;text-align:center}
+.page-header h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.5rem);margin-bottom:10px}
+.page-header p{font-size:1rem;color:rgba(255,255,255,.8)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 26px;border-radius:8px;font-family:'Lato',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;border:none;transition:all .2s;text-decoration:none}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:var(--red2);transform:translateY(-2px)}
+.btn-gold{background:var(--gold);color:#111}
+.btn-gold:hover{filter:brightness(1.1);transform:translateY(-2px)}
+.btn-ghost{background:transparent;border:2px solid var(--red);color:var(--red)}
+.btn-ghost:hover{background:var(--red);color:#fff}
+.btn-sm{padding:7px 16px;font-size:.82rem}
+
+/* Toast */
+#toast-container{position:fixed;bottom:30px;right:30px;z-index:9999;display:flex;flex-direction:column;gap:10px}
+.toast{background:#1a1a1a;color:#fff;padding:14px 22px;border-radius:10px;font-family:'Lato',sans-serif;font-size:.9rem;box-shadow:0 6px 20px rgba(0,0,0,.2);animation:slideIn .3s ease;display:flex;align-items:center;gap:10px;border-left:4px solid var(--gold)}
+@keyframes slideIn{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:translateX(0)}}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:5000;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:16px;padding:36px;max-width:480px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}
+.modal-box h3{font-family:'Playfair Display',serif;font-size:1.5rem;margin-bottom:20px;color:var(--red)}
+.modal-close{position:absolute;top:16px;right:20px;background:none;border:none;font-size:1.4rem;cursor:pointer;color:#888}
+
+/* Forms */
+.form-group{margin-bottom:18px}
+.form-group label{display:block;font-weight:700;font-size:.82rem;margin-bottom:6px;color:#555;letter-spacing:.5px;text-transform:uppercase}
+.form-control{width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:8px;font-family:'Lato',sans-serif;font-size:.95rem;transition:border-color .2s;background:#fafafa}
+.form-control:focus{outline:none;border-color:var(--red);background:#fff}
+
+/* Section title */
+.section-title{font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--red);margin-bottom:6px}
+.section-sub{font-size:.9rem;color:#888;margin-bottom:28px}

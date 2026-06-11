@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart & Billing — Sushi Belle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    body{background:var(--grey)}
+    .cart-layout{max-width:1100px;margin:0 auto;padding:100px 24px 60px;display:grid;grid-template-columns:1fr 400px;gap:28px;align-items:start}
+    @media(max-width:768px){.cart-layout{grid-template-columns:1fr}}
+    .cart-panel{background:#fff;border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+    .cart-panel-header{background:var(--red);color:#fff;padding:20px 28px;display:flex;align-items:center;justify-content:space-between}
+    .cart-panel-header h2{font-family:'Playfair Display',serif;font-size:1.4rem}
+    .clear-btn{background:rgba(255,255,255,.18);border:none;color:#fff;padding:7px 14px;border-radius:6px;cursor:pointer;font-size:.82rem;font-family:'Lato',sans-serif;font-weight:700;transition:background .2s}
+    .clear-btn:hover{background:rgba(255,255,255,.35)}
+    .cart-item{display:flex;align-items:center;gap:16px;padding:16px 28px;border-bottom:1px solid var(--border);transition:background .15s}
+    .cart-item:hover{background:var(--cream)}
+    .cart-item:last-child{border-bottom:none}
+    .ci-img{width:60px;height:60px;border-radius:10px;background:center/cover no-repeat #eee;flex-shrink:0}
+    .ci-info{flex:1}
+    .ci-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;margin-bottom:2px}
+    .ci-price{color:var(--red);font-size:.88rem;font-weight:700}
+    .ci-controls{display:flex;align-items:center;gap:8px}
+    .ci-qty-btn{width:28px;height:28px;border-radius:50%;border:2px solid var(--red);background:none;color:var(--red);font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s}
+    .ci-qty-btn:hover{background:var(--red);color:#fff}
+    .ci-qty{font-weight:700;font-size:.95rem;min-width:22px;text-align:center}
+    .ci-subtotal{font-weight:700;min-width:90px;text-align:right}
+    .ci-del{background:none;border:none;color:#ccc;cursor:pointer;font-size:1.1rem;transition:color .2s}
+    .ci-del:hover{color:#e53935}
+    .empty-cart{text-align:center;padding:60px 20px;color:#aaa}
+    .empty-cart i{font-size:3rem;margin-bottom:16px;display:block}
+    .empty-cart a{color:var(--red);font-weight:700;text-decoration:none}
+
+    /* BILLING */
+    .billing-panel{background:#fff;border-radius:16px;box-shadow:var(--shadow);overflow:hidden;position:sticky;top:90px}
+    .billing-header{background:#111;color:#fff;padding:20px 24px}
+    .billing-header h2{font-family:'Playfair Display',serif;font-size:1.3rem}
+    .billing-body{padding:22px}
+    .billing-field{margin-bottom:13px}
+    .billing-field label{font-size:.78rem;font-weight:700;color:#666;letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:4px}
+    .billing-field input,.billing-field select{width:100%;padding:9px 12px;border:2px solid var(--border);border-radius:8px;font-family:'Lato',sans-serif;font-size:.9rem;transition:border-color .2s}
+    .billing-field input:focus,.billing-field select:focus{outline:none;border-color:var(--red)}
+    .bill-summary{background:var(--grey);border-radius:10px;padding:14px;margin:14px 0}
+    .bill-row{display:flex;justify-content:space-between;font-size:.88rem;padding:4px 0}
+    .bill-row.total{font-weight:700;font-size:1.05rem;border-top:2px solid var(--border);margin-top:8px;padding-top:10px;color:var(--red)}
+    .bill-row.discount-row{color:#1a7a4a;font-weight:700}
+    .bill-row.change-row{color:#1a7a4a;font-weight:700}
+
+    /* DISCOUNT */
+    .disc-wrap{display:flex;gap:8px;margin-bottom:4px}
+    .disc-wrap input{flex:1;padding:9px 12px;border:2px solid var(--border);border-radius:8px;font-family:'Lato',sans-serif;font-size:.9rem;text-transform:uppercase}
+    .disc-wrap input:focus{outline:none;border-color:var(--red)}
+    .disc-apply-btn{padding:9px 14px;background:var(--red);color:#fff;border:none;border-radius:8px;font-weight:700;font-size:.82rem;cursor:pointer;white-space:nowrap;transition:background .2s}
+    .disc-apply-btn:hover{background:var(--red2)}
+    .disc-list{font-size:.78rem;color:#888;margin-top:4px}
+    .disc-list span{display:inline-block;background:#f0f0f0;border-radius:5px;padding:2px 8px;margin:2px;cursor:pointer;transition:background .2s}
+    .disc-list span:hover{background:#e0e0e0}
+    .disc-ok{font-size:.78rem;color:#1a7a4a;font-weight:700;margin-top:4px}
+
+    .place-btn{width:100%;padding:14px;background:var(--red);color:#fff;border:none;border-radius:10px;font-family:'Lato',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .2s,transform .15s;margin-top:8px}
+    .place-btn:hover{background:var(--red2);transform:scale(1.02)}
+    .place-btn:disabled{background:#ccc;cursor:not-allowed;transform:none}
+    .print-btn{width:100%;padding:12px;background:#111;color:#fff;border:none;border-radius:10px;font-family:'Lato',sans-serif;font-weight:700;font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:background .2s;margin-top:10px}
+    .print-btn:hover{background:#333}
+
+    /* WAITER NOTE */
+    .waiter-note{background:#fff8e1;border:2px solid var(--gold);border-radius:10px;padding:14px 18px;margin-bottom:16px;font-size:.88rem;color:#7a5c00;display:flex;align-items:center;gap:10px}
+  </style>
+</head>
+<body>
+<header class="navbar solid" id="mainNav"></header>
+
+<div class="cart-layout">
+  <div class="cart-panel">
+    <div class="cart-panel-header">
+      <h2><i class="fas fa-shopping-basket" style="margin-right:10px"></i>Order Items</h2>
+      <button class="clear-btn" onclick="handleClear()"><i class="fas fa-trash-alt"></i> Clear All</button>
+    </div>
+    <div id="cartBody"></div>
+  </div>
+
+  <div class="billing-panel">
+    <div class="billing-header">
+      <h2><i class="fas fa-receipt" style="margin-right:10px;color:var(--gold)"></i>Bill Summary</h2>
+    </div>
+    <div class="billing-body">
+      <div id="waiterNote" class="waiter-note" style="display:none">
+        <i class="fas fa-info-circle"></i>
+        <span>As a <strong>Waiter</strong>, you can add items and set table/waiter info. The <strong>Cashier</strong> will confirm and print the bill.</span>
+      </div>
+
+      <div class="billing-field">
+        <label>TABLE NUMBER *</label>
+        <input type="text" id="tableNo" placeholder="e.g. Table 5">
+      </div>
+      <div class="billing-field">
+        <label>CASHIER NAME *</label>
+        <input type="text" id="cashierName" placeholder="Cashier on duty">
+      </div>
+      <div class="billing-field">
+        <label>WAITER NAME *</label>
+        <input type="text" id="waiterName" placeholder="Waiter who took order">
+      </div>
+      <div class="billing-field">
+        <label>CUSTOMER NAME (optional)</label>
+        <input type="text" id="customerName" placeholder="Walk-in / Customer name">
+      </div>
+
+      <!-- DISCOUNT (cashier/admin/manager only) -->
+      <div id="discountSection" class="billing-field" style="display:none">
+        <label>DISCOUNT CODE</label>
+        <div class="disc-wrap">
+          <input type="text" id="discCode" placeholder="Enter code…" oninput="this.value=this.value.toUpperCase()">
+          <button class="disc-apply-btn" onclick="applyDiscountCode()">Apply</button>
+        </div>
+        <div class="disc-list" id="discList"></div>
+        <div class="disc-ok" id="discOk" style="display:none"></div>
+      </div>
+
+      <div class="bill-summary">
+        <div class="bill-row"><span>Subtotal</span><span id="bSubtotal">৳ 0</span></div>
+        <div class="bill-row discount-row" id="discountRow" style="display:none"><span id="discountLabel">Discount</span><span id="bDiscount">- ৳ 0</span></div>
+        <div class="bill-row"><span>VAT (5%)</span><span id="bVat">৳ 0</span></div>
+        <div class="bill-row total"><span>TOTAL</span><span id="bTotal">৳ 0</span></div>
+      </div>
+
+      <div id="cashierControls" style="display:none">
+        <div class="billing-field">
+          <label>AMOUNT PAID (৳)</label>
+          <input type="number" id="amountPaid" placeholder="Cash received from customer" oninput="calcChange()">
+        </div>
+        <div class="bill-row change-row" id="changeRow" style="display:none">
+          <span>Change to return</span><span id="changeAmt">৳ 0</span>
+        </div>
+        <button class="place-btn" id="placeBtn" onclick="placeOrder()" disabled>
+          <i class="fas fa-check-circle"></i> Confirm & Place Order
+        </button>
+        <button class="print-btn" id="printBtn" onclick="printLastOrder()" style="display:none">
+          <i class="fas fa-print"></i> Reprint Last Bill
+        </button>
+      </div>
+
+      <div id="waiterConfirm" style="display:none">
+        <button class="place-btn" onclick="saveWaiterOrder()" style="background:#c8860a">
+          <i class="fas fa-paper-plane"></i> Send Order to Cashier
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script><script src="navbar.js"></script>
+<script>
+  const user = requireAuth(['admin','manager','cashier','waiter']);
+  if (!user) throw new Error('no user');
+  renderNav('cart');
+
+  let lastOrder = null;
+  let appliedDiscount = null;
+
+  // Setup UI based on role
+  if (user.role === 'waiter') {
+    document.getElementById('waiterNote').style.display = 'flex';
+    document.getElementById('waiterConfirm').style.display = 'block';
+    document.getElementById('waiterName').value = user.name;
+    document.getElementById('waiterName').readOnly = true;
+  } else {
+    document.getElementById('cashierControls').style.display = 'block';
+    document.getElementById('cashierName').value = user.name;
+    document.getElementById('cashierName').readOnly = true;
+    if (can('manageDiscounts') || user.role === 'cashier') {
+      document.getElementById('discountSection').style.display = 'block';
+      renderDiscountList();
+    }
+  }
+
+  function renderDiscountList() {
+    const active = getDiscounts().filter(d => d.active);
+    const el = document.getElementById('discList');
+    if (!active.length) { el.textContent = 'No active discount codes'; return; }
+    el.innerHTML = 'Available: ' + active.map(d =>
+      `<span onclick="document.getElementById('discCode').value='${d.code}';applyDiscountCode()" title="${d.description||''}">${d.code} (${d.type==='percent'?d.value+'%':'৳'+d.value})</span>`
+    ).join('');
+  }
+
+  function applyDiscountCode() {
+    const code = document.getElementById('discCode').value.trim();
+    if (!code) return;
+    const sub = getCart().reduce((s,i)=>s+i.price*i.qty, 0);
+    const result = applyDiscount(sub, code);
+    const okEl = document.getElementById('discOk');
+    if (!result.valid) {
+      okEl.style.display = 'block';
+      okEl.style.color = '#c62828';
+      okEl.textContent = '✗ Invalid or inactive code';
+      appliedDiscount = null;
+    } else {
+      appliedDiscount = result;
+      okEl.style.display = 'block';
+      okEl.style.color = '#1a7a4a';
+      okEl.textContent = `✓ ${result.label} applied — saving ${formatTaka(result.amount)}`;
+    }
+    updateSummary();
+  }
+
+  function renderCart() {
+    const cart = getCart();
+    const body = document.getElementById('cartBody');
+    if (!cart.length) {
+      body.innerHTML = `<div class="empty-cart"><i class="fas fa-basket-shopping"></i><p>Cart is empty</p><a href="menu.html">← Browse the menu</a></div>`;
+      updateSummary(); return;
+    }
+    body.innerHTML = cart.map(item => `
+      <div class="cart-item">
+        <div class="ci-img" style="background-image:url('${item.image}')"></div>
+        <div class="ci-info">
+          <div class="ci-name">${item.name}</div>
+          <div class="ci-price">${formatTaka(item.price)} each</div>
+        </div>
+        <div class="ci-controls">
+          <button class="ci-qty-btn" onclick="adjustQty(${item.id},-1)">−</button>
+          <span class="ci-qty">${item.qty}</span>
+          <button class="ci-qty-btn" onclick="adjustQty(${item.id},1)">+</button>
+        </div>
+        <div class="ci-subtotal">${formatTaka(item.price*item.qty)}</div>
+        <button class="ci-del" onclick="delItem(${item.id})"><i class="fas fa-times"></i></button>
+      </div>`).join('');
+    updateSummary();
+  }
+
+  function adjustQty(id, d) {
+    const cart = getCart();
+    const item = cart.find(c=>c.id===id);
+    if (item) item.qty = Math.max(1, item.qty+d);
+    saveCart(cart); renderCart(); updateNavCart();
+  }
+  function delItem(id) { removeFromCart(id); renderCart(); }
+  function handleClear() { if (getCart().length && confirm('Clear all items?')) { clearCart(); renderCart(); } }
+
+  function updateSummary() {
+    const cart = getCart();
+    const subtotal = cart.reduce((s,i)=>s+i.price*i.qty, 0);
+    const discAmt = appliedDiscount ? appliedDiscount.amount : 0;
+    const afterDisc = subtotal - discAmt;
+    const vat = Math.round(afterDisc * 0.05);
+    const total = afterDisc + vat;
+
+    document.getElementById('bSubtotal').textContent = formatTaka(subtotal);
+    document.getElementById('bVat').textContent = formatTaka(vat);
+    document.getElementById('bTotal').textContent = formatTaka(total);
+
+    const dRow = document.getElementById('discountRow');
+    if (discAmt > 0) {
+      dRow.style.display = 'flex';
+      document.getElementById('discountLabel').textContent = appliedDiscount.label || 'Discount';
+      document.getElementById('bDiscount').textContent = '- ' + formatTaka(discAmt);
+    } else { dRow.style.display = 'none'; }
+
+    const placeBtn = document.getElementById('placeBtn');
+    if (placeBtn) placeBtn.disabled = cart.length === 0;
+    calcChange(total);
+  }
+
+  function calcChange(total) {
+    if (!total) {
+      const sub = getCart().reduce((s,i)=>s+i.price*i.qty,0);
+      const disc = appliedDiscount ? appliedDiscount.amount : 0;
+      const vat = Math.round((sub-disc)*0.05);
+      total = sub - disc + vat;
+    }
+    const paid = parseFloat(document.getElementById('amountPaid')?.value) || 0;
+    const cRow = document.getElementById('changeRow');
+    if (cRow) {
+      if (paid >= total && paid > 0) {
+        cRow.style.display = 'flex';
+        document.getElementById('changeAmt').textContent = formatTaka(paid - total);
+      } else cRow.style.display = 'none';
+    }
+  }
+
+  function placeOrder() {
+    const cart = getCart();
+    if (!cart.length) return showToast('Cart is empty!','error');
+    const tableNo = document.getElementById('tableNo').value.trim();
+    const cashierName = document.getElementById('cashierName').value.trim();
+    const waiterName = document.getElementById('waiterName').value.trim();
+    if (!tableNo) return showToast('Please enter table number','error');
+
+    const subtotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+    const discAmt = appliedDiscount ? appliedDiscount.amount : 0;
+    const afterDisc = subtotal - discAmt;
+    const vat = Math.round(afterDisc*0.05);
+    const total = afterDisc + vat;
+    const paid = parseFloat(document.getElementById('amountPaid').value)||0;
+
+    const orders = getOrders();
+    const order = {
+      id: orders.length ? Math.max(...orders.map(o=>o.id))+1 : 1001,
+      timestamp: Date.now(),
+      items: cart, subtotal, discountAmount: discAmt,
+      discountLabel: appliedDiscount?.label||'',
+      vat, total,
+      tableNo, cashierName, waiterName,
+      customerName: document.getElementById('customerName').value||'Walk-in',
+      paid: paid>=total?paid:null,
+      change: paid>=total?paid-total:null,
+      status: 'pending_payment',
+      dayApproved: false, dayApprovedBy: null
+    };
+    orders.push(order);
+    saveOrders(orders);
+    lastOrder = order;
+    clearCart();
+    appliedDiscount = null;
+    document.getElementById('discCode') && (document.getElementById('discCode').value='');
+    document.getElementById('discOk') && (document.getElementById('discOk').style.display='none');
+    document.getElementById('amountPaid').value='';
+    showToast(`✓ Order #${order.id} placed!`);
+    renderCart();
+    document.getElementById('printBtn').style.display='flex';
+    setTimeout(()=>printBill(lastOrder),400);
+  }
+
+  function saveWaiterOrder() {
+    const cart = getCart();
+    if (!cart.length) return showToast('Cart is empty!','error');
+    const tableNo = document.getElementById('tableNo').value.trim();
+    if (!tableNo) return showToast('Please enter table number','error');
+    // Save as a pending order for cashier
+    const subtotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+    const vat = Math.round(subtotal*0.05);
+    const orders = getOrders();
+    const order = {
+      id: orders.length?Math.max(...orders.map(o=>o.id))+1:1001,
+      timestamp: Date.now(), items: cart, subtotal, vat, total: subtotal+vat,
+      tableNo, cashierName:'—', waiterName: user.name,
+      customerName: document.getElementById('customerName').value||'Walk-in',
+      status:'pending_cashier', dayApproved:false
+    };
+    orders.push(order); saveOrders(orders); clearCart();
+    showToast(`✓ Order sent to cashier! Table ${tableNo}`);
+    renderCart();
+    setTimeout(()=>window.location.href='menu.html', 1500);
+  }
+
+  function printLastOrder() { if (lastOrder) printBill(lastOrder); }
+
+  renderCart();
+</script>
+</body>
+</html>
